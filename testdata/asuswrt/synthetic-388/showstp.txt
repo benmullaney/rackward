@@ -1,0 +1,16 @@
+br0
+ bridge id		8000.020000000001
+
+eth0 (4)
+ port id		8004
+
+eth1 (3)
+ port id		8003
+
+eth2 (2)
+
+eth3 (1)
+
+eth5 (5)
+
+eth6 (6)

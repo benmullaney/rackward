@@ -344,6 +344,30 @@ func (c *Config) validateCollectors(v *validator) {
 			v.required(p+".password", x.Password)
 		}
 	}
+	for i, x := range c.Collectors.AsusWRT {
+		p := fmt.Sprintf("collectors.asuswrt[%d]", i)
+		checkName(p, x.Name)
+		if !x.Enabled {
+			continue
+		}
+		if u, err := url.Parse(x.URL); err != nil || u.Scheme != "ssh" || u.Host == "" {
+			v.bad(p+".url", "must be ssh://host, got %q", x.URL)
+		}
+		v.required(p+".username", x.Username)
+		v.required(p+".private_key", x.PrivateKey)
+		v.required(p+".host_key", x.HostKey)
+		// Read them now: a collector that can't be built stops every source in config.yaml.
+		if x.PrivateKey != "" {
+			if _, err := ParseSSHKey(x.PrivateKey); err != nil {
+				v.bad(p+".private_key", "can't be read (a key without a passphrase): %v", err)
+			}
+		}
+		if x.HostKey != "" {
+			if _, err := ParseSSHHostKey(x.HostKey); err != nil {
+				v.bad(p+".host_key", "not a public key line, as ssh-keyscan prints it")
+			}
+		}
+	}
 	for i, x := range c.Collectors.PBS {
 		p := fmt.Sprintf("collectors.pbs[%d]", i)
 		checkHTTP(p, x.Common)

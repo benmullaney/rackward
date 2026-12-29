@@ -104,6 +104,19 @@ func init() {
 		}
 		return out, nil
 	}, ParseFritzBox)
+	reg(KindAsusWRT, func(cfg *config.Config, log *slog.Logger) ([]collector.Collector, error) {
+		var out []collector.Collector
+		for _, c := range cfg.Collectors.AsusWRT {
+			if c.Enabled {
+				x, err := NewAsusWRT(c, log)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", c.Name, err)
+				}
+				out = append(out, x)
+			}
+		}
+		return out, nil
+	}, ParseAsusWRT)
 	reg(KindVelop, func(cfg *config.Config, log *slog.Logger) ([]collector.Collector, error) {
 		var out []collector.Collector
 		for _, c := range cfg.Collectors.Velop {

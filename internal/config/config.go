@@ -312,6 +312,8 @@ type Collectors struct {
 	FritzBox []FritzBox `yaml:"fritzbox"`
 	// Velop is a Linksys Velop mesh over JNAP (decision 0137).
 	Velop []Velop `yaml:"velop"`
+	// AsusWRT is an Asus router over SSH (decision 0177).
+	AsusWRT []AsusWRT `yaml:"asuswrt"`
 	// Backups (M18, decision 0033).
 	PBS          []PBS          `yaml:"pbs"`
 	BackupStatus []BackupStatus `yaml:"backup_status"`
@@ -413,6 +415,15 @@ type FritzBox struct {
 type Velop struct {
 	Common   `yaml:",inline"`
 	Password string `yaml:"password"`
+}
+
+// AsusWRT is an Asus router read over SSH. It has no login that can only
+// read, so the key can do anything there (setup guide §5g, decision 0177).
+type AsusWRT struct {
+	Common     `yaml:",inline"`
+	Username   string `yaml:"username"`
+	PrivateKey string `yaml:"private_key"` // no passphrase
+	HostKey    string `yaml:"host_key"`    // the router's public key, pinned
 }
 
 // PfSense is a pfSense firewall read over the REST API package (v2) with the

@@ -18,6 +18,7 @@ directory can be replayed with `rackward probe <kind> -replay <dir>`.
 | `snmp/synthetic-cisco-catalyst/`, `-controller/`, `-aironet/` | **SYNTHETIC** Cisco (decision 0174): a lone stackable Catalyst with `vlan-20.txt`, what it answers for VLAN 20; a Catalyst 9800 with two access points; an access point without a controller. Hand-written from the MIBs |
 | `snmp/esxi-6.7u3/` | A standalone ESXi 6.7 U3 host read over **SNMPv3** (decision 0051, 2026-12-02), health included: VMWARE-SYSTEM-MIB, VMWARE-VMINFO-MIB (4 VMs), ENTITY-MIB, hrStorageTable. Not part of the dev lab, so its own scrub map: its MACs match no other set |
 | `snmp/esxi-8.0u3/` | ESXi 8.0 U3 nested under VMware Workstation, read over **SNMPv3** (decision 0051, 2026-12-02), health included: one never-run VM without VMware Tools, a datastore and OSDATA. Same scrub map as `esxi-6.7u3` |
+| `asuswrt/synthetic-388/` | **SYNTHETIC** AsusWRT-Merlin 388 command output (decision 0177), hand-written; see its README. Replace with a recording |
 | `mikrotik/synthetic-7/` | **SYNTHETIC** RouterOS v7 (hand-written, see its README). Replace with a recording |
 | `<kind>/synthetic-logs/` | **SYNTHETIC** log reads for proxmox, truenas, unifi, mikrotik (decision 0021), hand-written in the shapes seen on the lab; each has a README |
 | `omada/synthetic-6.4/` | **SYNTHETIC** TP-Link Omada site (decision 0175), hand-written from the Open API's description; see its README. Replace with a recording |

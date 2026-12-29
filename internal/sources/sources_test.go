@@ -190,7 +190,7 @@ func TestKinds(t *testing.T) {
 	for _, k := range ks {
 		got[k.Kind] = true
 		for _, f := range k.Fields {
-			if f.Secret && f.Type != "password" {
+			if f.Secret && f.Type != "password" && f.Type != "textarea" {
 				t.Errorf("%s.%s: secret field shown as %s", k.Kind, f.Name, f.Type)
 			}
 		}

@@ -50,6 +50,13 @@ password pauses the reader for an hour (`loginPause`), so it can't lock the admi
 bridge mode), the other nodes are access points, and `Snapshot.WiFi` says who is on which, a wireless mesh link included; a signal older than
 `freshSignal` is left out (`SignalDBm` 0). Fixture: `testdata/velop/synthetic-1.0.13/` (synthetic).
 
+**AsusWRT** (decision 0177): SSH with a key and a pinned host key. Asus has no read-only account, so the `asusCmd…`
+constants and `wl -i <radio> assoclist|rssi <mac>|channel` are the only commands sent; radio names and MACs are checked
+before they go into one, and only named `nvram get` keys are read. Ports, the bridge's MAC table (wired ports only),
+the router as an access point (`Snapshot.WiFi`), ARP + associated clients, DHCP leases, LAN and WAN. Not read: port
+forwards, UPnP, VPN, guest networks, AiMesh nodes. Ports keep their interface names until matched to the sockets.
+Raw files are the commands' text. Fixture: `testdata/asuswrt/synthetic-388/` (synthetic).
+
 Raw files: one JSON per endpoint, plus `_host.txt` (the router's address from its URL), `_at.txt` (read time:
 relative lease / handshake times are made absolute with it) and `_missing.txt`. Parse is pure over those.
 

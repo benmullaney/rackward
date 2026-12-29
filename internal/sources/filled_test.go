@@ -1,8 +1,13 @@
 package sources
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/pem"
 	"strings"
 	"testing"
+
+	"golang.org/x/crypto/ssh"
 
 	"github.com/Bestbow35/rackward/internal/config"
 )
@@ -17,11 +22,27 @@ func TestFilledFormsAreAccepted(t *testing.T) {
 			t.Errorf("%s %v: %v %v", kind, m["url"], err, problems)
 		}
 	}
+	// Keys are read when the form is saved (asuswrt), so these have to be real.
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	block, err := ssh.MarshalPrivateKey(priv, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sshPub, err := ssh.NewPublicKey(pub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := map[string]string{"private_key": string(pem.EncodeToMemory(block)), "host_key": string(ssh.MarshalAuthorizedKey(sshPub))}
 	for _, k := range Kinds() {
 		m := map[string]any{"name": k.Kind, "enabled": true}
 		for _, f := range k.Fields {
 			example, _, _ := strings.Cut(f.Placeholder, " ")
 			switch {
+			case keys[f.Name] != "":
+				m[f.Name] = keys[f.Name]
 			case f.Type == "bool":
 			case f.Default != nil:
 				m[f.Name] = f.Default

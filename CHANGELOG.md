@@ -6,6 +6,11 @@ and uses the section as the release notes, and the app shows it under *What's ne
 (decision 0034). Work not released yet goes under *Unreleased*. The `VERSION` file is the number a build from
 source carries; set it to the new number with the release's section.
 
+## Unreleased
+
+- **Asus routers,** a new choice on the Sources page: AsusWRT and AsusWRT-Merlin over SSH. The router's ports, what is on each, who is on which radio and their signal, DHCP leases and the internet connection.
+  Asus has no login that can only read; Rackward sends a fixed list of reads.
+
 ## v1.29.0 — 2026-12-28
 
 - **Cisco,** a new choice on the Sources page: Catalyst, Nexus and the small business switches (SG, CBS, C1200, C1300) with every port, its VLANs, PoE and port channels, which device is on which port in every

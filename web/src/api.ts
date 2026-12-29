@@ -914,7 +914,7 @@ export interface MediaLibraryDTO {
 export interface SourceField {
   name: string;
   label: string;
-  type: "text" | "password" | "bool" | "select" | "number";
+  type: "text" | "password" | "textarea" | "bool" | "select" | "number";
   required?: boolean;
   secret?: boolean;
   options?: string[];

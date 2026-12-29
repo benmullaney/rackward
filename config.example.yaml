@@ -158,6 +158,16 @@ collectors:
       api_key: ${RACKWARD_PFSENSE_KEY}
       insecure: true
 
+  # Asus router on AsusWRT / AsusWRT-Merlin, over SSH (setup guide §5g, decision 0177). Asus has no read-only login:
+  # this key can do anything on the router. Rackward sends a fixed list of reads.
+  asuswrt:
+    - name: asus
+      enabled: false
+      url: "ssh://10.0.0.1"            # port 22 unless you give one
+      username: admin
+      private_key: ${RACKWARD_ASUSWRT_KEY}   # no passphrase
+      host_key: "ssh-ed25519 AAAA..."        # the router's own public key: ssh-keyscan -t ed25519 10.0.0.1
+
   # DNS and DHCP servers (M15, setup guide §5d): their names name your devices (reservations, local records,
   # named clients), their DNS port is checked, blocking off is a notice; records, pools, leases on the device page.
   pihole:

@@ -37,7 +37,7 @@ import (
 type Field struct {
 	Name        string   `json:"name"`
 	Label       string   `json:"label"`
-	Type        string   `json:"type"` // text | password | bool | select
+	Type        string   `json:"type"` // text | password | textarea | bool | select
 	Required    bool     `json:"required,omitempty"`
 	Secret      bool     `json:"secret,omitempty"`
 	Options     []string `json:"options,omitempty"`
@@ -192,6 +192,16 @@ var specs = []KindSpec{
 			{Name: "username", Label: "Username", Type: "text", Required: true, Default: "rackward"},
 			{Name: "password", Label: "Password", Type: "password", Secret: true, Required: true},
 			insecureField,
+		}},
+	{Kind: "asuswrt", Label: "Asus router (AsusWRT)",
+		Help: "An Asus router on AsusWRT or AsusWRT-Merlin, over SSH (setup guide §5g): its ports, what is on each LAN port and radio, Wi-Fi signal, DHCP leases and the internet connection. Asus has no login that can only read: the key can do anything on the router, and Rackward sends only a fixed list of reads.",
+		Fields: []Field{
+			{Name: "url", Label: "Address", Type: "text", Required: true, Placeholder: "ssh://10.0.0.1"},
+			{Name: "username", Label: "Username", Type: "text", Required: true, Default: "admin"},
+			{Name: "private_key", Label: "Private key", Type: "textarea", Secret: true, Required: true,
+				Help: "A key just for Rackward, without a passphrase. Paste the whole file."},
+			{Name: "host_key", Label: "Router's host key", Type: "text", Required: true, Placeholder: "ssh-ed25519 AAAA...",
+				Help: "ssh-keyscan -t ed25519 <router> prints it. Rackward talks to no other key."},
 		}},
 	{Kind: "velop", Label: "Linksys Velop",
 		Help: "A Linksys Velop mesh (setup guide §5f): its nodes, which node each device is on and over Wi-Fi or cable, signal, DHCP leases, firmware updates and the internet connection. It needs the admin password, because a Velop has no login that can only read; Rackward sends only a fixed list of reads.",
@@ -642,6 +652,7 @@ func (c *Catalog) configEntries() []struct {
 	add("pfsense", cc.PfSense)
 	add("fritzbox", cc.FritzBox)
 	add("velop", cc.Velop)
+	add("asuswrt", cc.AsusWRT)
 	add("portainer", cc.Portainer)
 	add("komodo", cc.Komodo)
 	add("arcane", cc.Arcane)
@@ -664,7 +675,7 @@ func (c *Catalog) configEntries() []struct {
 	return out
 }
 
-var allSecretNames = []string{"password", "api_key", "token_secret", "community", "auth_password", "priv_password", "api_token", "api_secret", "token"}
+var allSecretNames = []string{"password", "api_key", "token_secret", "community", "auth_password", "priv_password", "api_token", "api_secret", "token", "private_key"}
 
 func (c *Catalog) configNames() map[string]bool {
 	out := map[string]bool{}

@@ -24,6 +24,7 @@ proving it works *and* that it really is read-only, and adding it to the config.
    - 5d. [DNS and DHCP servers](#5d-dns-and-dhcp-servers-pi-hole-adguard-home-technitium-telltaledns-kea)
    - 5e. [FRITZ!Box](#5e-fritzbox)
    - 5f. [Linksys Velop](#5f-linksys-velop)
+   - 5g. [AsusWRT](#5g-asuswrt)
 6. [TrueNAS](#6-truenas)
    - 6a. [Unraid](#6a-unraid)
    - 6b. [Synology](#6b-synology)
@@ -65,6 +66,7 @@ proving it works *and* that it really is read-only, and adding it to the config.
 | MikroTik SwitchOS | SwOS 2.18 on CRS317-1G-16S+ | ✅ every step in §5 (incl. `lacp.b`, `sfp.b`, 2026-11-21; `fwd.b` + an empty `vlan.b`, 2026-11-25) |
 | TrueNAS | TrueNAS 25.10.3, 25.10.8 | ✅ every step in §6, incl. the M7 collector (2026-11-22); 25.10.8 read over API v25.10.5 (older versions fail there), 2026-11-27 |
 | Health (disks, SMART, pools, storage, backups) | PVE 9.2 (10 disks, 2 pools, 8 storages, vzdump), TrueNAS 25.10.3 (4 pools, 26 disks) | ✅ §14: all visible; a disk taken offline → pool degraded → 1 message, 1 on recovery (2026-11-22) |
+| AsusWRT over SSH (§5g) | RT-AX58U, AsusWRT-Merlin 388.13 | ✅ identity, ports, Wi-Fi clients, ARP, leases, WAN read with an ed25519 key, no warnings (2026-12-29). ⚠️ No wired device was on a LAN port, so the MAC table is tested on the synthetic fixture only; ports not matched to sockets |
 | `lldpd` | Proxmox VE 9.2 (Debian 13) | ✅ every step in §7 |
 | Service checks (guest IPs, probing, checks) | PVE 9.2 guests (15 LXC, 9 VM) | ✅ every step in §11 and the §2 guest-IP calls (2026-11-21) |
 | Proxies, tunnels, certificates (§11b) | Nginx Proxy Manager 2.17.1, Cloudflare Tunnel API | ✅ routes, chains to the switch port, certificates by handshake; a 90-day certificate with 2 days left → 1 alert, renewed → 1 recovery (2026-11-23) |
@@ -1244,6 +1246,45 @@ With `https://` the certificate is self-signed: add `insecure: true`.
 - Devices on a cable are listed without a cable on the map: the Velop names the node, not the port. Add the cable by hand (§9a).
 
 ---
+
+## 5g. AsusWRT
+
+An Asus router on AsusWRT or AsusWRT-Merlin in router mode, over SSH: its ports and link speeds, what is on each LAN
+port, who is on which radio and how strong their signal is, DHCP leases, the LAN and WAN networks, and the internet
+connection's state.
+
+**This access is not read-only on the router's side.** Asus has no login that can only read, and the key below can
+change anything. Rackward sends a fixed list of reads and stores the key encrypted.
+
+### Create the access
+1. Turn SSH on, **LAN only**: Administration → System.
+2. Make a key just for Rackward, without a passphrase:
+   ```sh
+   ssh-keygen -t ed25519 -N "" -C rackward -f rackward_asus
+   ```
+3. Add the line from `rackward_asus.pub` to **Authorized Keys** on the same page, on a line of its own, and apply.
+4. Get the router's host key: `ssh-keyscan -t ed25519 10.0.0.1`
+
+Check it: `ssh -i rackward_asus admin@10.0.0.1 nvram get productid` prints the model (use your router's username).
+
+### In Rackward
+**Sources → Asus router**, or in `config.yaml`:
+```yaml
+collectors:
+  asuswrt:
+    - name: asus
+      enabled: true
+      url: "ssh://10.0.0.1"
+      username: admin
+      private_key: ${RACKWARD_ASUSWRT_KEY}
+      host_key: "ssh-ed25519 AAAA..."
+```
+
+### Notes
+- A cable is drawn when a LAN port has one known device behind it; several devices suggest an unmanaged switch.
+- Ports are named as the router names them (`eth0`…): which socket each is hasn't been matched.
+- Not read: guest networks, AiMesh nodes, port forwards, UPnP, VPN, firmware updates.
+- **Not the pinned host_key:** the router was reset or replaced, or something else answers there.
 
 ## 6. TrueNAS
 

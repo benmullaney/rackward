@@ -422,6 +422,16 @@ function SourceForm({ draft, kind, onCancel, onSaved }: { draft: Draft; kind: So
                     </option>
                   ))}
                 </select>
+              ) : f.type === "textarea" ? (
+                <textarea
+                  id={id}
+                  rows={6}
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={d.secrets[f.name] ?? ""}
+                  placeholder={editing ? "leave empty to keep the current one" : ""}
+                  onChange={(e) => setD({ ...d, secrets: { ...d.secrets, [f.name]: e.target.value } })}
+                />
               ) : f.secret ? (
                 <input
                   id={id}
