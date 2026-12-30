@@ -1,0 +1,43 @@
+# Local setup for this PC. Run `docker compose up -d` here; add --build after changing code.
+# Config and router key live outside the repo, in %USERPROFILE%\.rackward-local.
+name: rackward
+
+services:
+  rackward:
+    image: rackward:asuswrt-local
+    build:
+      context: .
+      dockerfile: ${USERPROFILE}/.rackward-local/Dockerfile
+    container_name: rackward-local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8088:8080"
+    env_file: ${USERPROFILE}/.rackward-local/.env
+    volumes:
+      - ${USERPROFILE}/.rackward-local/config.yaml:/etc/rackward/config.yaml:ro
+      - data:/var/lib/rackward
+    networks: [default, proxy]
+    depends_on: [docker-proxy]
+
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy
+    container_name: rackward-docker-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      NETWORKS: 1
+      INFO: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [proxy]
+
+volumes:
+  data:
+    name: rackward-local
+    external: true
+
+networks:
+  proxy:
+    name: rackward-proxy
